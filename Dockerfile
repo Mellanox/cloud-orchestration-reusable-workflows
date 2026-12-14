@@ -4,5 +4,5 @@ FROM nvcr.io/nvstaging/doca/doca:base-rt-4.0.0049-host-dev AS BASE_IMAGE_DOCA_BA
 FROM nvcr.io/nvstaging/doca/doca:devel-4.0.0049-host-dev AS BASE_IMAGE_DOCA_DEVEL_HOST
 FROM nvcr.io/nvidia/distroless/go:v4.2.6-dev AS BASE_IMAGE_GO_DISTROLESS_DEV
 FROM nvcr.io/nvidia/distroless/go:v4.2.6 AS BASE_IMAGE_GO_DISTROLESS
-FROM golang:1.27.4-bookworm AS BASE_IMAGE_GO_BUILDER
-FROM golang:1.27.4-alpine AS BASE_IMAGE_GO_BUILDER_ALPINE
+FROM golang:1.27.5-bookworm AS BASE_IMAGE_GO_BUILDER
+FROM golang:1.27.5-alpine AS BASE_IMAGE_GO_BUILDER_ALPINE
