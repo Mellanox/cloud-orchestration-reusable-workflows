@@ -125,9 +125,11 @@ Omitting the input keeps the setup-go defaults.
 
 For lint jobs that install `bin/golangci-lint-$GOLANGCILINT_VERSION`, set
 `cache-golangci-lint: true` to reuse the binary and analysis cache across runs.
-The key includes the runner OS and architecture, selected Go toolchain, linter
-version, root module files and lint configuration. The caller still runs its
-normal lint command on every invocation and must install the tool on cache miss.
+The binary key includes the runner OS and architecture, selected Go toolchain
+and linter version. Analysis uses a separate key that also includes the root
+module files, lint configuration and Go sources. Source changes restore the
+last compatible analysis and save updated data after a successful run. The
+caller still runs its normal lint command and installs the tool on cache miss.
 This option defaults to false.
 
 Commands are executable caller configuration and must not incorporate untrusted

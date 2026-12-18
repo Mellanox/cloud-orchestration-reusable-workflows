@@ -66,16 +66,22 @@ jobs:
         shell: bash
         run: |
           go_version=$(go env GOVERSION)
-          echo "go-version=$go_version" >> "$GITHUB_OUTPUT"
+          echo "key=golangci-lint-$RUNNER_OS-$RUNNER_ARCH-$go_version-$GOLANGCILINT_VERSION" >> "$GITHUB_OUTPUT"
           echo "GOLANGCI_LINT_CACHE=$RUNNER_TEMP/golangci-lint" >> "$GITHUB_ENV"
-      - name: Cache golangci-lint and analysis
+      - name: Cache golangci-lint binary
         if: inputs.cache-golangci-lint
         uses: actions/cache@v6
         with:
-          path: |
-            bin/golangci-lint-${{ env.GOLANGCILINT_VERSION }}
-            ${{ runner.temp }}/golangci-lint
-          key: golangci-lint-${{ runner.os }}-${{ runner.arch }}-${{ steps.lint.outputs.go-version }}-${{ env.GOLANGCILINT_VERSION }}-${{ hashFiles('go.mod', 'go.sum', '.golangci.*') }}
+          path: bin/golangci-lint-${{ env.GOLANGCILINT_VERSION }}
+          key: ${{ steps.lint.outputs.key }}-binary
+      - name: Cache golangci-lint analysis
+        if: inputs.cache-golangci-lint
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/golangci-lint
+          key: ${{ steps.lint.outputs.key }}-analysis-${{ hashFiles('go.mod', 'go.sum', '.golangci.*') }}-${{ hashFiles('**/*.go') }}
+          restore-keys: |
+            ${{ steps.lint.outputs.key }}-analysis-${{ hashFiles('go.mod', 'go.sum', '.golangci.*') }}-
       - name: Install OS prerequisites
         if: inputs.apt-packages != ''
         env:
