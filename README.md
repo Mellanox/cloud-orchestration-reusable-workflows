@@ -118,6 +118,18 @@ Both Go workflows accept `runner` (default `ubuntu-latest`), `apt-packages`
 `fetch-depth` (default 1), and `timeout-minutes` (default 30, per job). Go CI
 applies these to all its jobs. For job-specific prerequisites or a different
 job graph, call `go-check-reusable.yml` directly with `command`.
+Direct callers can set `cache-dependency-path` to a newline-separated list of
+dependency files for `actions/setup-go`. For example, include both `go.sum` and
+the `Makefile` defining cross-build targets to separate their cache from tests.
+Omitting the input keeps the setup-go defaults.
+
+For lint jobs that install `bin/golangci-lint-$GOLANGCILINT_VERSION`, set
+`cache-golangci-lint: true` to reuse the binary and analysis cache across runs.
+The key includes the runner OS and architecture, selected Go toolchain, linter
+version, root module files and lint configuration. The caller still runs its
+normal lint command on every invocation and must install the tool on cache miss.
+This option defaults to false.
+
 Commands are executable caller configuration and must not incorporate untrusted
 PR titles, branch names, or other event text.
 

@@ -20,6 +20,14 @@ on:
         description: Install the centrally selected Task version
         type: boolean
         default: false
+      cache-dependency-path:
+        description: Optional dependency files for the setup-go cache key, one per line
+        type: string
+        default: ''
+      cache-golangci-lint:
+        description: Cache the versioned bin/golangci-lint executable and analysis data
+        type: boolean
+        default: false
       coverage-file:
         type: string
         default: ''
@@ -51,6 +59,23 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: '1.27.x'
+          cache-dependency-path: ${{ inputs.cache-dependency-path }}
+      - name: Identify lint toolchain
+        if: inputs.cache-golangci-lint
+        id: lint
+        shell: bash
+        run: |
+          go_version=$(go env GOVERSION)
+          echo "go-version=$go_version" >> "$GITHUB_OUTPUT"
+          echo "GOLANGCI_LINT_CACHE=$RUNNER_TEMP/golangci-lint" >> "$GITHUB_ENV"
+      - name: Cache golangci-lint and analysis
+        if: inputs.cache-golangci-lint
+        uses: actions/cache@v6
+        with:
+          path: |
+            bin/golangci-lint-${{ env.GOLANGCILINT_VERSION }}
+            ${{ runner.temp }}/golangci-lint
+          key: golangci-lint-${{ runner.os }}-${{ runner.arch }}-${{ steps.lint.outputs.go-version }}-${{ env.GOLANGCILINT_VERSION }}-${{ hashFiles('go.mod', 'go.sum', '.golangci.*') }}
       - name: Install OS prerequisites
         if: inputs.apt-packages != ''
         env:
